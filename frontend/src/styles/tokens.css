@@ -1,0 +1,8 @@
+:root{
+  --bg:#f4f6f8; --surface:#fff; --surface-2:#eef2f5; --text:#17222b; --muted:#64748b;
+  --border:#dbe3ea; --accent:#0f766e; --accent-strong:#115e59; --accent-soft:#ccfbf1;
+  --danger:#b91c1c; --danger-soft:#fee2e2; --warning:#b45309; --warning-soft:#fef3c7;
+  --info:#1d4ed8; --info-soft:#dbeafe; --success:#15803d; --success-soft:#dcfce7;
+  --radius:12px; --shadow:0 12px 32px rgba(15,35,52,.14);
+  --sidebar:#102a33; --sidebar-text:#d7e6ea;
+}
