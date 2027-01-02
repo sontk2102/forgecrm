@@ -1,0 +1,8 @@
+.env
+node_modules/
+dist/
+*.zip
+screenshots/
+coverage.out
+*.test
+.DS_Store

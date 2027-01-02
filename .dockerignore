@@ -1,0 +1,10 @@
+.git
+.github
+.env
+*.zip
+screenshots
+**/node_modules
+**/dist
+coverage.out
+*.test
+.DS_Store

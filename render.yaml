@@ -1,0 +1,39 @@
+# ForgeCRM on Render free tier: ONE Docker web service serves the React
+# frontend + Go API + embedded worker on a single URL.
+#
+# The database is intentionally NOT declared here: production reuses the
+# existing free PostgreSQL (hirehub-db) with a dedicated `forgecrm` schema
+# (DB_SCHEMA), so no second free database is created. Fill DATABASE_URL in
+# the Render dashboard with that database's External Database URL.
+services:
+  - type: web
+    name: forgecrm
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DB_SCHEMA
+        value: forgecrm
+      - key: STATIC_DIR
+        value: /app/public
+      - key: EMBED_WORKER
+        value: "true"
+      - key: SEED_DEMO
+        value: "true"
+      # Demo login is public by design (see README). Change this value in
+      # the dashboard before putting any real data in the CRM.
+      - key: SEED_DEMO_PASSWORD
+        value: Forge@123
+      - key: JWT_SECRET
+        generateValue: true
+      # Paste the External Database URL of the existing hirehub-db here in
+      # the dashboard. Never commit the real value to the repo.
+      - key: DATABASE_URL
+        sync: false

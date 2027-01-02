@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:var(--accent-strong);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+h2{font-size:19px;margin:0}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0}
+button,input,select,textarea{font:inherit}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row-gap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
