@@ -19,6 +19,25 @@ docker compose up --build
 # Frontend http://localhost:5173 · API http://localhost:8080/healthz
 ```
 
+## Deploy Render (free, một service duy nhất)
+
+Repo có sẵn `render.yaml` (Blueprint) + `Dockerfile` ở thư mục gốc: **một**
+web service Docker free (region Singapore, nhánh `main`) phục vụ cả frontend
+React lẫn API Go trên cùng một URL, worker automation/import chạy nhúng trong
+API (`EMBED_WORKER=true`). Không tạo database mới: dùng chung PostgreSQL free
+hiện có với schema riêng `forgecrm` (`DB_SCHEMA=forgecrm`), không đụng bảng của
+app khác trong cùng database.
+
+Khi tạo Blueprint, Render sẽ hỏi `DATABASE_URL`: dán **External Database URL**
+của database free hiện có trong dashboard (không commit giá trị thật vào repo).
+`JWT_SECRET` được Render tự sinh. Tài khoản demo đăng nhập như mục dưới
+(`admin@forgecrm.vn` / `Forge@123`) — đây là demo công khai, đổi
+`SEED_DEMO_PASSWORD` trong dashboard trước khi chứa dữ liệu thật.
+
+Lưu ý gói free: service ngủ khi không có truy cập nên lần mở đầu chậm
+(khoảng 1 phút), và database free hiện dùng chung hết hạn khoảng
+**21/01/2027** — cần gia hạn/nâng cấp hoặc chuyển database trước mốc đó.
+
 ## Tài khoản demo (mật khẩu `Forge@123`)
 
 | Email | Vai trò | Tenant |
