@@ -25,14 +25,14 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	pool, err := database.Connect(ctx, cfg.DatabaseURL, cfg.DBSchema)
 	if err != nil {
 		log.Error("connect database failed", "error", err.Error())
 		os.Exit(1)
 	}
 	defer pool.Close()
 
-	if err := database.Migrate(ctx, pool); err != nil {
+	if err := database.Migrate(ctx, pool, cfg.DBSchema); err != nil {
 		log.Error("migrate failed", "error", err.Error())
 		os.Exit(1)
 	}

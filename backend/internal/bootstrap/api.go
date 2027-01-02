@@ -18,8 +18,9 @@ import (
 	"forgecrm/internal/platform/security"
 )
 
-// NewAPIHandler builds the full HTTP handler with middleware chain.
-func NewAPIHandler(cfg config.Config, pool *pgxpool.Pool, modules *Modules, log *slog.Logger) http.Handler {
+// NewAPIHandler builds the full HTTP handler with middleware chain. When
+// STATIC_DIR is set the built frontend is served from the same origin.
+func NewAPIHandler(cfg config.Config, pool *pgxpool.Pool, modules *Modules, log *slog.Logger) (http.Handler, error) {
 	mux := http.NewServeMux()
 	tokens := security.NewTokenService(cfg.JWTSecret, cfg.JWTIssuer, cfg.JWTTTL, modules.Clock)
 
@@ -47,6 +48,15 @@ func NewAPIHandler(cfg config.Config, pool *pgxpool.Pool, modules *Modules, log 
 		httpserver.WriteData(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
+	if cfg.StaticDir != "" {
+		static, err := httpserver.NewStaticHandler(cfg.StaticDir)
+		if err != nil {
+			return nil, err
+		}
+		mux.Handle("GET /", static)
+		log.Info("serving frontend", "static_dir", cfg.StaticDir)
+	}
+
 	publicPaths := map[string]bool{"/api/v1/auth/login": true}
 	return httpserver.Chain(mux,
 		httpserver.RequestIDMiddleware,
@@ -54,5 +64,5 @@ func NewAPIHandler(cfg config.Config, pool *pgxpool.Pool, modules *Modules, log 
 		httpserver.CORSMiddleware,
 		httpserver.LoggingMiddleware(log),
 		httpserver.AuthMiddleware(tokens, log, publicPaths),
-	)
+	), nil
 }

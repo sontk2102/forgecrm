@@ -12,23 +12,30 @@ import (
 	"forgecrm/migrations"
 )
 
-const migrationLockKey = 727272
-
-// Migrate applies pending SQL migrations in filename order. An advisory lock
-// makes concurrent API/worker startups safe; schema_migrations records what
-// already ran so restarts are no-ops.
-func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
+// Migrate applies pending SQL migrations in filename order inside the given
+// schema. A per-schema advisory lock makes concurrent API/worker startups
+// safe without blocking other apps sharing the database; schema_migrations
+// (inside the same schema) records what already ran so restarts are no-ops.
+func Migrate(ctx context.Context, pool *pgxpool.Pool, schema string) error {
+	if err := ValidateSchema(schema); err != nil {
+		return err
+	}
+	lockKey := migrationLockKey(schema)
 	conn, err := pool.Acquire(ctx)
 	if err != nil {
 		return fmt.Errorf("acquire migration conn: %w", err)
 	}
 	defer conn.Release()
 
-	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", migrationLockKey); err != nil {
+	if _, err := conn.Exec(ctx, "SELECT pg_advisory_lock($1)", lockKey); err != nil {
 		return fmt.Errorf("migration lock: %w", err)
 	}
-	defer func() { _, _ = conn.Exec(ctx, "SELECT pg_advisory_unlock($1)", migrationLockKey) }()
+	defer func() { _, _ = conn.Exec(ctx, "SELECT pg_advisory_unlock($1)", lockKey) }()
 
+	// Pin this connection explicitly even if the pool was built differently.
+	if _, err := conn.Exec(ctx, "SET search_path TO "+quotedSchema(schema)); err != nil {
+		return fmt.Errorf("set search_path %s: %w", schema, err)
+	}
 	if _, err := conn.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (
 		version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
 		return fmt.Errorf("create schema_migrations: %w", err)
